@@ -1,0 +1,142 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Student Dashboard</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 1.5rem; background: #f7f8fc; color: #1f2937; }
+    h1 { margin-bottom: 0.25rem; }
+    .dashboard { max-width: 980px; margin: 0 auto; display: grid; gap: 1.5rem; }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; }
+    .card { background: #fff; border: 1px solid rgba(15, 23, 42, 0.08); border-radius: 16px; padding: 1rem; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08); animation: fadeInUp 0.35s ease both; transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14); }
+    .card strong { display: block; font-size: 0.9rem; color: #6b7280; margin-bottom: 0.5rem; }
+    .card span { font-size: 1.6rem; font-weight: 700; }
+    form { display: grid; gap: 0.75rem; background: #fff; border: 1px solid rgba(15, 23, 42, 0.08); border-radius: 16px; padding: 1rem; animation: fadeInUp 0.35s ease both; }
+    .form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+    .form-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .form-actions button { flex: 1; min-width: 140px; }
+    form input, form select { width: 100%; min-width: 0; padding: 0.8rem 0.9rem; border: 1px solid #d1d5db; border-radius: 12px; font-size: 1rem; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+    form input:focus, form select:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12); }
+    form button { border: none; background: #2563eb; color: #fff; padding: 0.9rem 1.1rem; border-radius: 12px; cursor: pointer; font-weight: 700; transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease; }
+    form button:hover { background: #1d4ed8; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(37, 99, 235, 0.18); }
+    .row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: stretch; }
+    .row-controls { width: 100%; }
+    .row-controls input, .row-controls select, .row-controls button { flex: 1; min-width: 180px; }
+    .row-controls button { background: #0f172a; transition: background 0.2s ease, transform 0.2s ease; }
+    .row-controls button:hover { background: #111827; transform: translateY(-1px); }
+    .message { margin: 0; padding: 0.5rem 0.75rem; border-radius: 12px; font-weight: 600; }
+    .message.error { background: #fee2e2; color: #b91c1c; }
+    .message.success { background: #dcfce7; color: #166534; }
+    .message.status { background: #dbeafe; color: #1d4ed8; }
+    .student-list { list-style: none; margin: 0; padding: 0; }
+    .student-list li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.75rem 0.8rem; border-bottom: 1px solid #e5e7eb; animation: fadeInUp 0.35s ease both; transition: background 0.2s ease, transform 0.2s ease; }
+    .student-list li:hover { transform: translateX(4px); background: #eff6ff; }
+    .student-list li:last-child { border-bottom: none; }
+    .student-list li.failing { background: #fff1f2; }
+    .student-list li.failing span { color: #b91c1c; }
+    .student-list button { background: #ef4444; color: #fff; border: none; border-radius: 999px; padding: 0.45rem 0.85rem; cursor: pointer; transition: transform 0.2s ease, background 0.2s ease; }
+    .student-list button.edit { background: #2563eb; }
+    .student-list button.edit:hover { background: #1d4ed8; }
+    .student-list button:hover { background: #dc2626; transform: translateY(-1px); }
+    #gradeDistribution { display: grid; gap: 0.75rem; margin-top: 0.75rem; }
+    .bar { display: grid; grid-template-columns: auto 1fr auto; gap: 0.75rem; align-items: center; padding: 0.75rem 0.9rem; background: #f8fafc; border-radius: 12px; animation: fadeInUp 0.35s ease both; }
+    .bar-label { font-size: 0.95rem; color: #475569; }
+    .bar-track { height: 1rem; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: #2563eb; transition: width 0.4s ease; }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .bar-count { font-weight: 700; }
+    .top-student { margin-top: 0.75rem; font-size: 0.95rem; color: #334155; }
+    #stats { font-size: 0.95rem; margin-top: 1rem; }
+
+
+    body{
+      background-color: #179488;
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <header>
+      <h1>Student Dashboard</h1>
+      <p>Track students, grades, and performance in real time.</p>
+    </header>
+
+    <section class="card-grid">
+      <div class="card">
+        <strong>Total students</strong>
+        <span id="studentsCount">0</span>
+      </div>
+      <div class="card">
+        <strong>Average grade</strong>
+        <span id="avgGrade">0</span>
+      </div>
+      <div class="card">
+        <strong>Passing rate</strong>
+        <span id="passRate">0%</span>
+      </div>
+      <div class="card">
+        <strong>Top grade</strong>
+        <span id="maxGrade">0</span>
+      </div>
+      <div class="card">
+        <strong>Median grade</strong>
+        <span id="medianGrade">0</span>
+      </div>
+      <div class="card">
+        <strong>Failing</strong>
+        <span id="failCount">0</span>
+      </div>
+    </section>
+
+    <section class="row">
+      <form id="studentForm">
+        <div class="form-grid">
+          <input id="name" type="text" placeholder="Name" />
+          <input id="roll" type="number" placeholder="Roll number" />
+          <input id="grade" type="number" placeholder="Grade (0-100)" min="0" max="100" />
+        </div>
+        <div class="row form-actions">
+          <button id="addBtn">Add Student</button>
+          <button id="cancelEditBtn" type="button" class="hidden">Cancel edit</button>
+          <button id="clearBtn" type="button">Clear all</button>
+        </div>
+        <p id="message" class="message status">Enter student details to get started.</p>
+      </form>
+
+      <div class="card" style="flex:1">
+        <strong>Grade distribution</strong>
+        <div id="gradeDistribution"></div>
+        <p id="topStudent" class="top-student">No students yet.</p>
+      </div>
+    </section>
+
+    <section class="row row-controls">
+      <input id="search" type="search" placeholder="Search name or roll" />
+      <select id="statusFilter">
+        <option value="all">All students</option>
+        <option value="passing">Passing</option>
+        <option value="failing">Failing</option>
+      </select>
+      <select id="sortBy">
+        <option value="roll-asc">Roll ↑</option>
+        <option value="roll-desc">Roll ↓</option>
+        <option value="name-asc">Name ↑</option>
+        <option value="name-desc">Name ↓</option>
+        <option value="grade-asc">Grade ↑</option>
+        <option value="grade-desc">Grade ↓</option>
+      </select>
+      <button id="exportBtn" type="button">Export CSV</button>
+    </section>
+
+    <section class="card">
+      <strong>Student list</strong>
+      <ul id="studentList" class="student-list"></ul>
+      <div id="stats"></div>
+    </section>
+  </div>
+
+  <script src="dashbord.js"></script>
+</body>
+</html>
